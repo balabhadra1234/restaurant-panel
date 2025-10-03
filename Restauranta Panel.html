@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hunger Food - Restaurant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .auth-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .app {
+            display: none;
+        }
+
+        .app.active {
+            display: block;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 2px solid #e0e0e0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            color: #666;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            flex: 1;
+            text-align: center;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .content {
+            padding: 15px;
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .order-id {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-placed { background: #fff3cd; color: #856404; }
+        .status-accepted { background: #d1ecf1; color: #0c5460; }
+        .status-preparing { background: #d4edda; color: #155724; }
+        .status-ready { background: #cce5ff; color: #004085; }
+        .status-picked { background: #e2e3e5; color: #383d41; }
+        .status-delivering { background: #d6d8db; color: #1b1e21; }
+        .status-delivered { background: #d4edda; color: #155724; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+
+        .order-info p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .order-info strong {
+            color: #333;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .menu-item img {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .menu-item-info {
+            flex: 1;
+        }
+
+        .menu-item-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .menu-item-info p {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .menu-item-info .price {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .menu-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .menu-item-actions button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .approval-status {
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 20px; }
+            .tab { padding: 12px 15px; font-size: 14px; }
+            .form-row { flex-direction: column; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Section -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-box">
+            <div class="logo">
+                <h1>🍔 Hunger Food</h1>
+                <p>Restaurant Partner Portal</p>
+            </div>
+
+            <div id="errorMessage" class="error" style="display: none;"></div>
+
+            <div id="loginSection">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn">Login</button>
+                </form>
+                <p style="text-align: center; margin-top: 15px; color: #666;">
+                    Don't have an account? <a href="#" onclick="showSignup()" style="color: #667eea;">Sign up</a>
+                </p>
+            </div>
+
+            <div id="signupSection" style="display: none;">
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label>Restaurant Name</label>
+                        <input type="text" id="signupName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="signupEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" id="signupPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="signupAddress" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Cuisine Type</label>
+                        <input type="text" id="signupCuisine" required placeholder="e.g., Italian, Chinese, Indian">
+                    </div>
+                    <div class="form-group">
+                        <label>Business Hours</label>
+                        <input type="text" id="signupHours" required placeholder="e.g., 9 AM - 10 PM">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="signupPassword" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn">Sign Up</button>
+                </form>
+                <p style="text-align: center; margin-top: 15px; color: #666;">
+                    Already have an account? <a href="#" onclick="showLogin()" style="color: #667eea;">Login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="app">
+        <div class="header">
+            <h1 id="headerTitle">Restaurant Dashboard</h1>
+            <p id="headerSubtitle">Manage your restaurant</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="dashboard">Dashboard</div>
+            <div class="tab" data-tab="orders">Orders</div>
+            <div class="tab" data-tab="menu">Menu</div>
+            <div class="tab" data-tab="reports">Reports</div>
+            <div class="tab" data-tab="profile">Profile</div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div id="dashboardContent" class="content active">
+            <div id="approvalStatus" class="approval-status status-pending" style="display: none;">
+                Your restaurant is pending approval from admin.
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="todayOrders">0</div>
+                    <div class="stat-label">Today's Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingOrders">0</div>
+                    <div class="stat-label">Pending Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">₹<span id="todayRevenue">0</span></div>
+                    <div class="stat-label">Today's Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalOrders">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Recent Orders</h3>
+                <div id="recentOrdersList"></div>
+            </div>
+        </div>
+
+        <!-- Orders Content -->
+        <div id="ordersContent" class="content">
+            <div class="card">
+                <h3>Active Orders</h3>
+                <div id="activeOrdersList"></div>
+            </div>
+        </div>
+
+        <!-- Menu Content -->
+        <div id="menuContent" class="content">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>Menu Items</h3>
+                    <button class="btn" onclick="openAddItemModal()" style="width: auto; padding: 10px 20px;">Add Item</button>
+                </div>
+                <div id="menuItemsList"></div>
+            </div>
+        </div>
+
+        <!-- Reports Content -->
+        <div id="reportsContent" class="content">
+            <div class="card">
+                <h3>Sales Report</h3>
+                <div id="salesChart" style="height: 300px; background: #f8f9fa; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #666;">
+                    Sales chart will be displayed here
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Order History</h3>
+                <div id="orderHistoryList"></div>
+            </div>
+        </div>
+
+        <!-- Profile Content -->
+        <div id="profileContent" class="content">
+            <div class="card">
+                <h3>Restaurant Profile</h3>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label>Restaurant Name</label>
+                        <input type="text" id="profileName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" id="profilePhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="profileAddress" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Cuisine Type</label>
+                        <input type="text" id="profileCuisine" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Business Hours</label>
+                        <input type="text" id="profileHours" required>
+                    </div>
+                    <button type="submit" class="btn">Update Profile</button>
+                </form>
+            </div>
+            <div class="card">
+                <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Menu Item Modal -->
+    <div id="addItemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Menu Item</h2>
+                <button class="close-modal" onclick="closeAddItemModal()">×</button>
+            </div>
+            <form id="addItemForm">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input type="text" id="itemName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="itemDescription" rows="3" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" id="itemPrice" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Image URL</label>
+                        <input type="url" id="itemImage" placeholder="https://example.com/image.jpg">
+                    </div>
+                </div>
+                <button type="submit" class="btn">Add Item</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Menu Item Modal -->
+    <div id="editItemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Menu Item</h2>
+                <button class="close-modal" onclick="closeEditItemModal()">×</button>
+            </div>
+            <form id="editItemForm">
+                <input type="hidden" id="editItemId">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input type="text" id="editItemName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="editItemDescription" rows="3" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" id="editItemPrice" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Image URL</label>
+                        <input type="url" id="editItemImage">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="editItemAvailable"> Available
+                    </label>
+                </div>
+                <button type="submit" class="btn">Update Item</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase CDN -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyA8N57hbaclQEmLbzFQ4uinHAo4LXSrj-M",
+            authDomain: "food-huger.firebaseapp.com",
+            databaseURL: "https://food-huger-default-rtdb.firebaseio.com",
+            projectId: "food-huger",
+            storageBucket: "food-huger.firebasestorage.app",
+            messagingSenderId: "527900985953",
+            appId: "1:527900985953:web:b1b11e76e88790e2fcf820",
+            measurementId: "G-MBQE71PJ3B"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        let currentUser = null;
+        let currentRestaurantId = null;
+
+        // Utility functions
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showLogin() {
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('signupSection').style.display = 'none';
+        }
+
+        function showSignup() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('signupSection').style.display = 'block';
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab + 'Content').classList.add('active');
+            });
+        });
+
+        // Auth state listener
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                currentUser = user;
+                currentRestaurantId = user.uid;
+                
+                // Check if restaurant profile exists
+                const snapshot = await db.ref(`restaurants/${currentRestaurantId}`).once('value');
+                if (snapshot.exists()) {
+                    const restaurant = snapshot.val();
+                    document.getElementById('authContainer').style.display = 'none';
+                    document.getElementById('app').classList.add('active');
+                    
+                    // Show approval status
+                    const approvalDiv = document.getElementById('approvalStatus');
+                    if (!restaurant.approved) {
+                        approvalDiv.style.display = 'block';
+                        approvalDiv.className = 'approval-status status-pending';
+                        approvalDiv.textContent = 'Your restaurant is pending approval from admin.';
+                    } else {
+                        approvalDiv.style.display = 'block';
+                        approvalDiv.className = 'approval-status status-approved';
+                        approvalDiv.textContent = 'Your restaurant is approved and active!';
+                    }
+                    
+                    loadDashboard();
+                    loadOrders();
+                    loadMenu();
+                    loadProfile();
+                    loadReports();
+                } else {
+                    // Restaurant profile doesn't exist, sign out
+                    await auth.signOut();
+                    showError('Restaurant profile not found. Please sign up again.');
+                }
+            } else {
+                document.getElementById('authContainer').style.display = 'flex';
+                document.getElementById('app').classList.remove('active');
+                showLogin();
+            }
+        });
+
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                document.getElementById('loginForm').reset();
+            } catch (error) {
+                console.error('Login error:', error);
+                let errorMessage = 'Login failed. ';
+                switch (error.code) {
+                    case 'auth/user-not-found':
+                        errorMessage += 'No restaurant found with this email.';
+                        break;
+                    case 'auth/wrong-password':
+                        errorMessage += 'Incorrect password.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage += 'Invalid email address.';
+                        break;
+                    default:
+                        errorMessage += error.message;
+                }
+                showError(errorMessage);
+            }
+        });
+
+        // Signup form handler
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const phone = document.getElementById('signupPhone').value;
+            const address = document.getElementById('signupAddress').value;
+            const cuisine = document.getElementById('signupCuisine').value;
+            const hours = document.getElementById('signupHours').value;
+            const password = document.getElementById('signupPassword').value;
+
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const uid = userCredential.user.uid;
+                
+                await db.ref(`restaurants/${uid}`).set({
+                    name,
+                    email,
+                    phone,
+                    address,
+                    cuisine,
+                    hours,
+                    approved: false,
+                    createdAt: Date.now()
+                });
+
+                alert('Restaurant account created successfully! Waiting for admin approval.');
+                document.getElementById('signupForm').reset();
+                showLogin();
+            } catch (error) {
+                console.error('Signup error:', error);
+                let errorMessage = 'Signup failed. ';
+                switch (error.code) {
+                    case 'auth/email-already-in-use':
+                        errorMessage += 'Email already registered.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage += 'Invalid email address.';
+                        break;
+                    case 'auth/weak-password':
+                        errorMessage += 'Password is too weak.';
+                        break;
+                    default:
+                        errorMessage += error.message;
+                }
+                showError(errorMessage);
+            }
+        });
+
+        // Profile form handler
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('profileName').value;
+            const phone = document.getElementById('profilePhone').value;
+            const address = document.getElementById('profileAddress').value;
+            const cuisine = document.getElementById('profileCuisine').value;
+            const hours = document.getElementById('profileHours').value;
+
+            try {
+                await db.ref(`restaurants/${currentRestaurantId}`).update({
+                    name, phone, address, cuisine, hours
+                });
+                alert('Profile updated successfully!');
+                document.getElementById('headerTitle').textContent = name;
+            } catch (error) {
+                alert('Error updating profile: ' + error.message);
+            }
+        });
+
+        // Load profile data
+        async function loadProfile() {
+            const snapshot = await db.ref(`restaurants/${currentRestaurantId}`).once('value');
+            if (snapshot.exists()) {
+                const data = snapshot.val();
+                document.getElementById('profileName').value = data.name || '';
+                document.getElementById('profilePhone').value = data.phone || '';
+                document.getElementById('profileAddress').value = data.address || '';
+                document.getElementById('profileCuisine').value = data.cuisine || '';
+                document.getElementById('profileHours').value = data.hours || '';
+                document.getElementById('headerTitle').textContent = data.name || 'Restaurant Dashboard';
+                document.getElementById('headerSubtitle').textContent = data.cuisine || 'Manage your restaurant';
+            }
+        }
+
+        // Load dashboard data
+        function loadDashboard() {
+            // Load today's orders count
+            const today = new Date().setHours(0,0,0,0);
+            db.ref('orders').orderByChild('restaurantId').equalTo(currentRestaurantId).on('value', (snapshot) => {
+                const orders = snapshot.val() || {};
+                const ordersArray = Object.entries(orders);
+                
+                const todayOrders = ordersArray.filter(([, order]) => 
+                    new Date(order.createdAt).setHours(0,0,0,0) === today
+                );
+                
+                const pendingOrders = ordersArray.filter(([, order]) => 
+                    ['placed', 'accepted', 'preparing'].includes(order.status)
+                );
+
+                document.getElementById('todayOrders').textContent = todayOrders.length;
+                document.getElementById('pendingOrders').textContent = pendingOrders.length;
+                document.getElementById('totalOrders').textContent = ordersArray.length;
+
+                // Calculate today's revenue
+                const todayRevenue = todayOrders.reduce((sum, [, order]) => sum + (order.total || 0), 0);
+                document.getElementById('todayRevenue').textContent = todayRevenue;
+
+                // Show recent orders (last 5)
+                const recentOrders = ordersArray
+                    .sort(([,a], [,b]) => b.createdAt - a.createdAt)
+                    .slice(0, 5);
+
+                displayRecentOrders(recentOrders);
+            });
+        }
+
+        // Display recent orders
+        function displayRecentOrders(orders) {
+            const list = document.getElementById('recentOrdersList');
+            if (orders.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📦</div><p>No recent orders</p></div>';
+                return;
+            }
+
+            list.innerHTML = orders.map(([orderId, order]) => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-id">Order #${orderId.slice(-6)}</div>
+                        <div class="status-badge status-${order.status}">${order.status}</div>
+                    </div>
+                    <div class="order-info">
+                        <p><strong>Items:</strong> ${order.items.map(i => `${i.quantity}x ${i.name}`).join(', ')}</p>
+                        <p><strong>Total:</strong> ₹${order.total}</p>
+                        <p><strong>Time:</strong> ${new Date(order.createdAt).toLocaleTimeString()}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load active orders
+        function loadOrders() {
+            db.ref('orders').orderByChild('restaurantId').equalTo(currentRestaurantId).on('value', (snapshot) => {
+                const orders = snapshot.val() || {};
+                const activeOrders = Object.entries(orders).filter(([, order]) => 
+                    !['delivered', 'cancelled'].includes(order.status)
+                );
+                displayActiveOrders(activeOrders);
+            });
+        }
+
+        // Display active orders
+        function displayActiveOrders(orders) {
+            const list = document.getElementById('activeOrdersList');
+            if (orders.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📦</div><p>No active orders</p></div>';
+                return;
+            }
+
+            list.innerHTML = orders.map(([orderId, order]) => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">Order #${orderId.slice(-6)}</div>
+                            <div style="font-size: 12px; color: #666;">${new Date(order.createdAt).toLocaleString()}</div>
+                        </div>
+                        <div class="status-badge status-${order.status}">${order.status}</div>
+                    </div>
+                    <div class="order-info">
+                        <p><strong>Items:</strong> ${order.items.map(i => `${i.quantity}x ${i.name}`).join(', ')}</p>
+                        <p><strong>Total:</strong> ₹${order.total}</p>
+                        <p><strong>Address:</strong> ${order.address}</p>
+                        <p><strong>Phone:</strong> ${order.phone}</p>
+                    </div>
+                    <div class="action-buttons">
+                        ${order.status === 'placed' ? `
+                            <button class="btn-success" onclick="updateOrderStatus('${orderId}', 'accepted')">Accept</button>
+                            <button class="btn-danger" onclick="updateOrderStatus('${orderId}', 'cancelled')">Reject</button>
+                        ` : ''}
+                        ${order.status === 'accepted' ? `
+                            <button class="btn-warning" onclick="updateOrderStatus('${orderId}', 'preparing')">Start Preparing</button>
+                        ` : ''}
+                        ${order.status === 'preparing' ? `
+                            <button class="btn-success" onclick="updateOrderStatus('${orderId}', 'ready')">Mark Ready</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update order status
+        window.updateOrderStatus = async (orderId, status) => {
+            try {
+                await db.ref(`orders/${orderId}`).update({
+                    status,
+                    updatedAt: Date.now()
+                });
+                alert(`Order ${status} successfully!`);
+            } catch (error) {
+                alert('Error updating order: ' + error.message);
+            }
+        };
+
+        // Load menu items
+        function loadMenu() {
+            db.ref(`menus/${currentRestaurantId}`).on('value', (snapshot) => {
+                const menu = snapshot.val() || {};
+                displayMenuItems(Object.entries(menu));
+            });
+        }
+
+        // Display menu items
+        function displayMenuItems(items) {
+            const list = document.getElementById('menuItemsList');
+            if (items.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🍽️</div><p>No menu items yet</p></div>';
+                return;
+            }
+
+            list.innerHTML = items.map(([itemId, item]) => `
+                <div class="menu-item">
+                    <img src="${item.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200'}" alt="${item.name}">
+                    <div class="menu-item-info">
+                        <h4>${item.name}</h4>
+                        <p>${item.description}</p>
+                        <div class="price">₹${item.price}</div>
+                        <div style="font-size: 12px; color: ${item.available === false ? '#dc3545' : '#28a745'}">
+                            ${item.available === false ? '❌ Not Available' : '✅ Available'}
+                        </div>
+                    </div>
+                    <div class="menu-item-actions">
+                        <button class="btn-secondary" onclick="editMenuItem('${itemId}', '${item.name}', '${item.description}', ${item.price}, '${item.imageUrl || ''}', ${item.available !== false})">Edit</button>
+                        <button class="btn-danger" onclick="deleteMenuItem('${itemId}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Open add item modal
+        window.openAddItemModal = () => {
+            document.getElementById('addItemModal').classList.add('active');
+        };
+
+        // Close add item modal
+        window.closeAddItemModal = () => {
+            document.getElementById('addItemModal').classList.remove('active');
+            document.getElementById('addItemForm').reset();
+        };
+
+        // Add item form handler
+        document.getElementById('addItemForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('itemName').value;
+            const description = document.getElementById('itemDescription').value;
+            const price = parseInt(document.getElementById('itemPrice').value);
+            const imageUrl = document.getElementById('itemImage').value;
+
+            try {
+                const itemId = db.ref().child('menus').child(currentRestaurantId).push().key;
+                await db.ref(`menus/${currentRestaurantId}/${itemId}`).set({
+                    name,
+                    description,
+                    price,
+                    imageUrl: imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200',
+                    available: true,
+                    createdAt: Date.now()
+                });
+
+                alert('Menu item added successfully!');
+                closeAddItemModal();
+            } catch (error) {
+                alert('Error adding menu item: ' + error.message);
+            }
+        });
+
+        // Edit menu item
+        window.editMenuItem = (itemId, name, description, price, imageUrl, available) => {
+            document.getElementById('editItemId').value = itemId;
+            document.getElementById('editItemName').value = name;
+            document.getElementById('editItemDescription').value = description;
+            document.getElementById('editItemPrice').value = price;
+            document.getElementById('editItemImage').value = imageUrl;
+            document.getElementById('editItemAvailable').checked = available;
+            document.getElementById('editItemModal').classList.add('active');
+        };
+
+        // Close edit item modal
+        window.closeEditItemModal = () => {
+            document.getElementById('editItemModal').classList.remove('active');
+        };
+
+        // Edit item form handler
+        document.getElementById('editItemForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const itemId = document.getElementById('editItemId').value;
+            const name = document.getElementById('editItemName').value;
+            const description = document.getElementById('editItemDescription').value;
+            const price = parseInt(document.getElementById('editItemPrice').value);
+            const imageUrl = document.getElementById('editItemImage').value;
+            const available = document.getElementById('editItemAvailable').checked;
+
+            try {
+                await db.ref(`menus/${currentRestaurantId}/${itemId}`).update({
+                    name,
+                    description,
+                    price,
+                    imageUrl: imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200',
+                    available
+                });
+
+                alert('Menu item updated successfully!');
+                closeEditItemModal();
+            } catch (error) {
+                alert('Error updating menu item: ' + error.message);
+            }
+        });
+
+        // Delete menu item
+        window.deleteMenuItem = async (itemId) => {
+            if (confirm('Are you sure you want to delete this menu item?')) {
+                try {
+                    await db.ref(`menus/${currentRestaurantId}/${itemId}`).remove();
+                    alert('Menu item deleted successfully!');
+                } catch (error) {
+                    alert('Error deleting menu item: ' + error.message);
+                }
+            }
+        };
+
+        // Load reports
+        function loadReports() {
+            db.ref('orders').orderByChild('restaurantId').equalTo(currentRestaurantId).on('value', (snapshot) => {
+                const orders = snapshot.val() || {};
+                const ordersArray = Object.entries(orders)
+                    .sort(([,a], [,b]) => b.createdAt - a.createdAt)
+                    .slice(0, 10);
+
+                displayOrderHistory(ordersArray);
+            });
+        }
+
+        // Display order history
+        function displayOrderHistory(orders) {
+            const list = document.getElementById('orderHistoryList');
+            if (orders.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><p>No order history</p></div>';
+                return;
+            }
+
+            list.innerHTML = orders.map(([orderId, order]) => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-id">Order #${orderId.slice(-6)}</div>
+                        <div class="status-badge status-${order.status}">${order.status}</div>
+                    </div>
+                    <div class="order-info">
+                        <p><strong>Items:</strong> ${order.items.map(i => `${i.quantity}x ${i.name}`).join(', ')}</p>
+                        <p><strong>Total:</strong> ₹${order.total}</p>
+                        <p><strong>Date:</strong> ${new Date(order.createdAt).toLocaleDateString()}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Logout function
+        window.logout = async () => {
+            if (confirm('Are you sure you want to logout?')) {
+                try {
+                    await auth.signOut();
+                } catch (error) {
+                    console.error('Logout error:', error);
+                }
+            }
+        };
+
+        // Initialize
+        showLogin();
+    </script>
+</body>
+</html>
